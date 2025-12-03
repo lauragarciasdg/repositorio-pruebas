@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Module>
+  <ModulePrefs title="Work Items modificados últimos 2 días"/>
+  <Content type="html"><![CDATA[
+    <html>
+    <body>
+      <h3>Work Items modificados en los últimos 2 días</h3>
+      <div id="resultado">Cargando...</div>
+
+      <script>
+        function fechaHace2Dias() {
+            const d = new Date();
+            d.setDate(d.getDate() - 2);
+            return d.toISOString();
+        }
+
+        const fecha = fechaHace2Dias();
+        const url = "/ccm/rpt/repository/workitem?fields=workitem/workItem[modified>='" + fecha + "']/(id|summary|modified)";
+
+        fetch(url, { credentials: "include" })
+          .then(r => r.text())
+          .then(xml => {
+            const parser = new DOMParser();
+            const data = parser.parseFromString(xml, "text/xml");
+            const items = data.getElementsByTagName("workItem");
+            let html = "<ul>";
+            for (let i = 0; i < items.length; i++) {
+                const id = items[i].getElementsByTagName("id")[0].textContent;
+                const summary = items[i].getElementsByTagName("summary")[0].textContent;
+                html += `<li><b>${id}</b> – ${summary}</li>`;
+            }
+            html += "</ul>";
+            document.getElementById("resultado").innerHTML = html;
+          });
+      </script>
+    </body>
+    </html>
+  ]]></Content>
+</Module>
